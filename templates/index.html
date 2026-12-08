@@ -1,88 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Seryum Project - 001</title>
-  <style>
-    body {
-      max-width: 600px;
-      margin: auto;
-    }
+{% block content %}
+<h2>Search records</h2>
 
-    div {
-      margin-top: 100px;
-      margin-bottom: 50px;
-      margin-right: auto;
-      margin-left: auto;
-    }
-
-    img {
-      display: block;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    input {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 15px;
-      margin: 20px 0;
-      display: inline-block;
-      border: none;
-      background: #f1f1f1;
-    }
-
-    button {
-      box-sizing: border-box;
-      background-color: #4caf50;
-      color: white;
-      padding: 16px 20px;
-      margin: 8px 0;
-      border: none;
-      cursor: pointer;
-      width: 100%;
-      opacity: 0.9;
-    }
-
-    .warning {
-      color: red;
-    }
-
-    .sectionnote{
-      color: rgba(190, 31, 164, 0.89);
-    }
-    .footnote{
-      color: rgba(0, 0, 255, 0.712);
-    }
-
-  </style>
-</head>
-
-<body>
-
-  <div><img src="https://clarusway.com/wp-content/uploads/2020/06/clarusway_logo.png" /></div>
-
-  <h1>Project : Phonebook Application</h1>
-  <h2>Welcome to {{developer_name}}'s Phonebook Application</h2>
-  <h2 class="sectionnote">Enter a name to search</h2>
-
-  <form action="#" method="post">
-    <label for="name"><b>Name:</b></label>
-    <input placeholder="Keyword" type="text" name="username" id="name">
-    <button type="submit">Search</button>
-    {% if show_result %}
-        <h1>Result for '{{ keyword }}' </h1>
-            <ul> 
-            {% for person in persons_html %}
-            <li>Name: <b>{{ person['name'] }} </b>  ---- Phone Number: <b>{{ person['number'] }}</b></li>
-            {% endfor %}
-            </ul>
-    {% endif %}
+<div class="row">
+  <form method="post" action="{{ url_for('find_records') }}" class="grow">
+    <input type="text" name="username" value="{{ keyword or '' }}" placeholder="Name or part of a name" autofocus>
+    <button class="btn" type="submit">Search</button>
   </form>
+  <form method="post" action="{{ url_for('find_records') }}">
+    <input type="hidden" name="username" value="">
+    <button class="btn btn-secondary" type="submit">Show all</button>
+  </form>
+</div>
 
-  <p class="footnote"><i>This app is developed in Python by <b>{{ developer_name }}</b> and deployed with Flask on AWS Cloud using Clouldformation Service.</i></p>
-</body>
-
-</html>
+{% if show_result %}
+  {% set no_result = persons_html|length == 1 and persons_html[0].name == 'No Result' %}
+  <h3>Results{% if keyword %} for “{{ keyword }}”{% endif %}</h3>
+  {% if no_result %}
+    <p class="empty">No records found.</p>
+  {% else %}
+    <table>
+      <thead><tr><th>Name</th><th>Number</th></tr></thead>
+      <tbody>
+        {% for person in persons_html %}
+        <tr><td>{{ person.name }}</td><td>{{ person.number }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% endif %}
+{% endblock %}

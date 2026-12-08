@@ -1,89 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% set is_update = (action_name == 'update') %}
+{% block title %}{{ 'Update' if is_update else 'Add' }}{% endblock %}
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clarusway Project - 004</title>
-  <style>
-    body {
-      max-width: 600px;
-      margin: auto;
-    }
+{% block content %}
+<h2>{{ 'Update a record' if is_update else 'Add a new record' }}</h2>
 
-    div {
-      margin-top: 100px;
-      margin-bottom: 50px;
-      margin-right: auto;
-      margin-left: auto;
-    }
+{% if not_valid %}
+  <p class="msg err">{{ message }}</p>
+{% endif %}
+{% if show_result %}
+  <p class="msg ok">{{ result_html }}</p>
+{% endif %}
 
-    img {
-      display: block;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    input {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 15px;
-      margin: 20px 0;
-      display: inline-block;
-      border: none;
-      background: #f1f1f1;
-    }
-
-    button {
-      box-sizing: border-box;
-      background-color: #4caf50;
-      color: white;
-      padding: 16px 20px;
-      margin: 8px 0;
-      border: none;
-      cursor: pointer;
-      width: 100%;
-      opacity: 0.9;
-    }
-
-    .warning {
-      color: red;
-    }
-
-    .sectionnote{
-      color: rgba(190, 31, 164, 0.89);
-    }
-    .footnote{
-      color: rgba(0, 0, 255, 0.712);
-    }
-
-  </style>
-</head>
-
-<body>
-
-  <div><img src="https://clarusway.com/wp-content/uploads/2020/06/clarusway_logo.png" /></div>
-
-  <h1>Project : Phonebook Application</h1>
-  <h2>Welcome to {{developer_name}}'s Phonebook Application</h2>
-  <h2 class="sectionnote">Enter a name and phone number to {{action_name}}</h2>
-
-  <form action="#" method="post">
-    <label for="name"><b>Name:</b></label>
-    <input placeholder="Full Name" type="text" name="username" id="name" required>
-    <label for="number"><b>Phone Number:</b></label>
-    <input placeholder="1234567890" name="phonenumber" id="number" required />
-    <button type="submit">{{ action_name.title() }}</button>
-    {% if not_valid %}
-    <p class="warning"><b>{{ message }}</b></p>
-    {% endif %}
-    {% if show_result %}
-      <h2 class="sectionnote"> {{ result_html }} </h1>
-    {% endif %}
-  </form>
-
-  <p class="footnote"><i>This app is developed in Python by <b>{{ developer_name }}</b> and deployed with Flask on AWS Cloud using Clouldformation Service.</i></p>
-</body>
-
-</html>
-    
+<form method="post" action="{{ url_for('update_record' if is_update else 'add_record') }}">
+  <label>Name
+    <input type="text" name="username" value="{{ request.form.get('username', '') if not_valid else '' }}"
+           placeholder="{{ 'Name of the person to update' if is_update else 'Full name' }}" autofocus>
+  </label>
+  <label>Phone number
+    <input type="tel" name="phonenumber" inputmode="numeric" pattern="[0-9]+"
+           value="{{ request.form.get('phonenumber', '') if not_valid else '' }}"
+           placeholder="Digits only, e.g. 5551234567">
+  </label>
+  <button class="btn" type="submit">{{ 'Update' if is_update else 'Save' }}</button>
+</form>
+{% endblock %}

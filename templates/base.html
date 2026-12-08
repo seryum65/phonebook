@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Search{% endblock %} · Phonebook</title>
+  <style>
+    :root {
+      --bg: #f4f6fa; --card: #ffffff; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb;
+      --primary: #2563eb; --primary-dark: #1d4ed8; --danger: #dc2626; --danger-dark: #b91c1c;
+      --ok-bg: #ecfdf5; --ok-text: #065f46; --err-bg: #fef2f2; --err-text: #991b1b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a; --card: #1e293b; --text: #e5e7eb; --muted: #94a3b8; --border: #334155;
+        --ok-bg: #064e3b; --ok-text: #a7f3d0; --err-bg: #7f1d1d; --err-text: #fecaca;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: var(--bg); color: var(--text); }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { margin: 0 0 16px; font-size: 1.6rem; }
+    h2 { margin: 0 0 16px; font-size: 1.2rem; }
+    h3 { margin: 24px 0 8px; font-size: 1rem; color: var(--muted); font-weight: 600; }
+
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    nav a { flex: 1 1 120px; text-align: center; padding: 10px 14px; border-radius: 8px;
+            text-decoration: none; font-weight: 600; color: var(--text);
+            background: var(--card); border: 1px solid var(--border); }
+    nav a:hover { border-color: var(--primary); }
+    nav a.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    nav a.danger:hover { border-color: var(--danger); }
+    nav a.danger.active { background: var(--danger); border-color: var(--danger); }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    label { display: block; margin: 0 0 12px; font-weight: 600; font-size: .9rem; }
+    input[type=text], input[type=tel] {
+      display: block; width: 100%; margin-top: 6px; padding: 10px 12px; font-size: 1rem;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); }
+    input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+    .row form { margin: 0; }
+    .row .grow { flex: 1 1 260px; display: flex; gap: 8px; }
+    .row .grow input { margin-top: 0; }
+
+    .btn { display: inline-block; padding: 10px 18px; font-size: 1rem; font-weight: 600; cursor: pointer;
+           border: 0; border-radius: 8px; background: var(--primary); color: #fff; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--bg); }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: var(--danger-dark); }
+
+    .msg { margin: 0 0 16px; padding: 12px 14px; border-radius: 8px; }
+    .msg.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .msg.err { background: var(--err-bg); color: var(--err-text); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: .85rem; font-weight: 600; }
+    .empty { color: var(--muted); }
+
+    footer { margin-top: 32px; text-align: center; color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+  {% set ep = request.endpoint %}
+  <div class="wrap">
+    <h1>Phonebook</h1>
+
+    <nav>
+      <a href="{{ url_for('find_records') }}" class="{{ 'active' if ep == 'find_records' }}">Search</a>
+      <a href="{{ url_for('add_record') }}" class="{{ 'active' if ep == 'add_record' }}">Add</a>
+      <a href="{{ url_for('update_record') }}" class="{{ 'active' if ep == 'update_record' }}">Update</a>
+      <a href="{{ url_for('delete_record') }}" class="danger {{ 'active' if ep == 'delete_record' }}">Delete</a>
+    </nav>
+
+    <div class="card">
+      {% block content %}{% endblock %}
+    </div>
+
+    <footer>Developer: {{ developer_name }}</footer>
+  </div>
+</body>
+</html>
